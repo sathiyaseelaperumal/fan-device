@@ -1,40 +1,39 @@
-# FanSafe on Vercel + Supabase
+# FanSafe React + Supabase
 
-This repository now includes a Next.js application for Vercel. The previous Spring Boot application remains under `src/main` as the legacy implementation; Vercel should deploy the Next.js app at the repository root.
+This is a React single-page application built with Vite. Vercel should deploy the repository root as a Vite app. The previous Spring Boot code under `src/main` and an earlier Next.js prototype under `app/` are retained in this repository, but the active Vite entrypoint is `src/main.jsx`.
 
 ## Supabase setup
 
 1. Create a Supabase project.
 2. Open **SQL Editor**, paste and run [`supabase/schema.sql`](supabase/schema.sql).
-3. In **Authentication → Settings**, disable public sign-ups. Admins are created manually.
-4. In **Authentication → Users**, add an admin user and copy its user UUID.
-5. In SQL Editor, authorize that user (replace the UUID):
+3. In **Authentication → Settings**, disable public sign-ups.
+4. In **Authentication → Users**, add an admin user and copy its UUID.
+5. In SQL Editor, authorize the user (replace the example UUID):
 
    ```sql
    insert into public.fan_safe_admins (user_id)
    values ('00000000-0000-0000-0000-000000000000');
    ```
 
-6. In **Project Settings → API**, copy the Project URL and publishable key. The app uses Supabase Auth and row-level security; do not put a secret/service-role key in the browser or Vercel variables.
+6. Copy your project URL and publishable key from Supabase project settings. The app uses signed-in Supabase sessions and row-level security; never place a service-role key in this client app.
 
 ## Deploy to Vercel
 
-1. Push the project to GitHub.
-2. In Vercel, choose **New Project** and import the repository.
-3. Select the repository root as the project root. Vercel should detect **Next.js** automatically.
-4. Add these environment variables for Production (and Preview if needed):
+1. Commit and push this project to GitHub.
+2. In Vercel, import the repository as a new project. Set the root directory to the repository root.
+3. Vercel should detect **Vite**. The build command is `npm run build`; the output directory is `dist`.
+4. Add these environment variables in Vercel for Production (and Preview if needed):
 
    ```text
-   NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+   VITE_SUPABASE_URL=https://your-project.supabase.co
+   VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
    ```
 
-5. Deploy. Vercel installs dependencies from `package.json` and runs the Next.js build.
-6. Open the deployed URL and sign in with the admin account created in Supabase.
+5. Deploy, then sign in with the admin user created in Supabase.
 
 ## Run locally
 
-Copy `.env.example` to `.env.local`, fill in the Supabase URL and publishable key, then run:
+Copy `.env.example` to `.env`, fill in the Supabase URL and publishable key, then run:
 
 ```bash
 npm install
@@ -47,4 +46,4 @@ npm run dev
 - `fan_inspections`: dated inspection outcomes and optional remarks.
 - `fan_safe_admins`: allowlist for users permitted to access or change records.
 
-Annual due dates are calculated as one year after installation or the latest inspection. The schema uses PostgreSQL and is not compatible with the existing MySQL database without exporting and transforming its data.
+Annual due dates are one year after installation or the latest inspection. The schema uses PostgreSQL and does not migrate existing MySQL/TiDB records automatically.
