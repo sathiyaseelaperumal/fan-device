@@ -1,0 +1,296 @@
+﻿
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Due Inspections - FanSafe</title>
+
+    <!-- Common sidebar and layout CSS -->
+    <link rel="stylesheet" th:href="@{/css/layout.css}">
+
+    <style>
+        .container {
+            max-width: 1400px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #123a61;
+            margin-bottom: 10px;
+        }
+
+        .page-description {
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            background: white;
+           
+            margin-top: 25px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+        }
+
+		table {
+		           width: 100%;
+		           min-width: 900px;
+		           border-collapse: collapse;
+		           background: white;
+		       }
+
+		       th, td {
+		           padding: 14px 12px;
+		           text-align: left;
+		           border-bottom: 1px solid #e7edf3;
+		           font-size: 12px;
+		       }
+
+		       th {
+		           background: #153b5c;
+		           color: white;
+		           font-weight: 600;
+		           white-space: nowrap;
+		       }
+
+		       td {
+		           color: #526174;
+		       }
+
+		       tbody tr:hover {
+		           background: #f7fafc;
+		       }
+        select {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccd3dc;
+            border-radius: 5px;
+            margin-top: 8px;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            background: white;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #13a89e;
+            box-shadow: 0 0 0 3px rgba(19, 168, 158, .10);
+        }
+
+        button {
+            padding: 10px 14px;
+            background: #123a61;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #1b5688;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+
+        .inspection-form {
+            min-width: 160px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 15px;
+            background: #123a61;
+            color: white;
+            border-radius: 5px;
+            text-decoration: none;
+        }
+
+        .back:hover {
+            background: #1b5688;
+        }
+    
+        @media (max-width: 600px) {
+            .dashboard-header { align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+            .dashboard-title, .page-header h1, h1 { font-size: clamp(21px, 6vw, 27px); line-height: 1.2; overflow-wrap: anywhere; }
+            .dashboard-subtitle, .page-header p, .page-description { font-size: 13px; line-height: 1.5; }
+            .records-container, .form-container, .filter-card, .table-card, .summary-card { padding: 16px; border-radius: 12px; }
+            .form-container { max-width: 100%; }
+            .actions { gap: 8px; }
+            .actions > *, .form-actions > *, .button-group > * { min-height: 42px; }
+            .table-wrapper, .table-responsive { border-radius: 10px; }
+            .dashboard-footer { flex-direction: column; gap: 5px; text-align: center; }
+            .container, .dashboard-content { max-width: 100%; }
+            .row { --bs-gutter-x: 1rem; }
+        }
+
+        @media (max-width: 380px) {
+            .records-container, .form-container, .filter-card, .table-card, .summary-card { padding: 13px; }
+            .actions > *, .form-actions > *, .button-group > * { width: 100%; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- Reusable Dashboard sidebar -->
+    <div th:replace="~{fragments/sidebar :: sidebar('due')}"></div>
+
+    <!-- Main page content -->
+    <main class="main-content">
+
+        <div class="container">
+
+            <h2>Annual Inspection Reminders</h2>
+
+            
+
+            <!-- Success message -->
+            <div th:if="${success}"
+                 class="success-message"
+                 th:text="${success}">
+            </div>
+
+            <!-- Error message -->
+            <div th:if="${error}"
+                 class="error-message"
+                 th:text="${error}">
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>Electrician</th>
+                            <th>Room No</th>
+                            <th>Fixed Date</th>
+                            <th>Inspection Due Date</th>
+                            <th>Inspection Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="fan : ${fans}">
+
+                            <td th:text="${fan.sno}"></td>
+
+                            <td th:text="${fan.electricianName}"></td>
+
+                            <td th:text="${fan.roomNo}"></td>
+
+                            <td th:text="${fan.fixedDate}"></td>
+
+                            <td th:text="${@fanService.getInspectionDueDate(fan)}"></td>
+
+                            <!-- Inspection status form -->
+                            <td>
+
+                                <form class="inspection-form"
+                                      th:action="@{/fans/{sno}/inspection(sno=${fan.sno})}"
+                                      method="post"
+                                      onsubmit="return confirmInspection(this)">
+
+                                    <select name="status" required>
+
+                                        <option value="">Select Status</option>
+
+                                        <option value="SAFE">
+                                            SAFE
+                                        </option>
+
+                                        <option value="NEEDS_REPAIR">
+                                            NEEDS REPAIR
+                                        </option>
+
+                                    </select>
+
+                                    <button type="submit">
+                                        Save Inspection
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                        <!-- No records -->
+                        <tr th:if="${#lists.isEmpty(fans)}">
+
+                            <td colspan="6" class="empty">
+                                No annual inspections are currently due.
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <a th:href="@{/fans}" class="back">
+                Back to Fan Records
+            </a>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+    function confirmInspection(form) {
+
+        const status = form.querySelector(
+            'select[name="status"]'
+        ).value;
+
+        if (!status) {
+            alert("Please select an inspection status.");
+            return false;
+        }
+
+        const message = status === "SAFE"
+            ? "Are you sure this fan is SAFE?"
+            : "Are you sure this fan NEEDS REPAIR?";
+
+        return confirm(message);
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+</head>
+
+<body>
+
+<aside class="sidebar" th:fragment="sidebar(activePage)">
+
+    <!-- COMPANY LOGO -->
+    <div class="brand">
+        <div class="logo-container">
+            <img th:src="@{/images/newtomech_rb.png}"
+                 alt="Newtomech Company Logo"
+                 class="brand-logo">
+        </div>
+    </div>
+
+    <!-- MAIN MENU -->
+  
+
+    <a th:href="@{/}"
+       class="nav-link"
+       th:classappend="${activePage == 'dashboard'} ? ' active' : ''">
+        <span class="nav-icon">▦</span>
+        <span class="nav-text">Dashboard</span>
+    </a>
+
+    <a th:href="@{/fans/new}"
+       class="nav-link"
+       th:classappend="${activePage == 'add'} ? ' active' : ''">
+        <span class="nav-icon">＋</span>
+        <span class="nav-text">Add New Fan</span>
+    </a>
+
+    <a th:href="@{/fans}"
+       class="nav-link"
+       th:classappend="${activePage == 'records'} ? ' active' : ''">
+        <span class="nav-icon">▤</span>
+        <span class="nav-text">Fan Records</span>
+    </a>
+
+
+
+    <a th:href="@{/fans/due}"
+       class="nav-link"
+       th:classappend="${activePage == 'due'} ? ' active' : ''">
+        <span class="nav-icon">◷</span>
+        <span class="nav-text">Due Inspections</span>
+    </a>
+	
+	<a th:href="@{/inspections/history}"
+	   class="nav-link"
+	   th:classappend="${activePage == 'history'} ? ' active' : ''">
+	    <span class="nav-icon">-</span>
+	    <span class="nav-text">Inspection History</span>
+	</a>
+
+    <!-- SIDEBAR FOOTER -->
+    <div class="sidebar-bottom">
+        <strong>     Ceiling Fan Safety Device</strong><br>
+   
+       
+    </div>
+
+</aside>
+
+</body>
+</html>

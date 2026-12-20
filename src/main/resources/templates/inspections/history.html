@@ -1,0 +1,489 @@
+﻿
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Inspection History </title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- Common Sidebar and Layout CSS -->
+    <link rel="stylesheet" th:href="@{/css/layout.css}">
+
+    <style>
+
+        /* Page Title */
+        .page-title {
+            font-weight: 700;
+            color: #123a61;
+        }
+
+        /* Summary Cards */
+        .summary-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            border: 1px solid #e5e9ef;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            height: 100%;
+        }
+
+        .summary-card h3 {
+            font-weight: 700;
+            margin: 10px 0 0;
+            color: #243247;
+        }
+
+        .summary-icon {
+            font-size: 25px;
+            color: #123a61;
+        }
+
+        /* Filter and Table Cards */
+        .filter-card,
+        .table-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            border: 1px solid #e5e9ef;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            margin-top: 22px;
+        }
+
+        .filter-card h5,
+        .table-card h5 {
+            color: #123a61;
+            font-weight: 700;
+        }
+
+        /* Form Controls */
+        .form-label {
+            font-weight: 600;
+            color: #243247;
+        }
+
+        .form-control,
+        .form-select {
+            border: 1px solid #ced6e0;
+            border-radius: 6px;
+            padding: 9px 12px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #123a61;
+            box-shadow: 0 0 0 0.15rem rgba(18, 58, 97, 0.15);
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: #123a61;
+            border-color: #123a61;
+        }
+
+        .btn-primary:hover {
+            background: #0d2d4b;
+            border-color: #0d2d4b;
+        }
+
+        .btn-outline-primary {
+            color: #123a61;
+            border-color: #123a61;
+        }
+
+        .btn-outline-primary:hover {
+            background: #123a61;
+            border-color: #123a61;
+            color: white;
+        }
+
+        /* Table */
+        .table {
+            color: #243247;
+        }
+
+        .table thead th {
+            background: #123a61;
+            color: white;
+            white-space: nowrap;
+            padding: 14px;
+            font-weight: 400;
+            border-color: #123a61;
+        }
+
+        .table tbody td {
+            padding: 13px;
+            vertical-align: middle;
+        }
+
+        .table tbody tr:hover {
+            background: #f4f6fa;
+        }
+
+        /* Status Badges */
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .status-safe {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-repair {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 45px 15px;
+            color: #64748b;
+        }
+
+        .empty-state i {
+            font-size: 45px;
+            margin-bottom: 15px;
+            color: #123a61;
+        }
+
+        .empty-state h5 {
+            color: #123a61;
+            font-weight: 700;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+
+            .filter-card,
+            .table-card {
+                padding: 15px;
+            }
+
+            .summary-card {
+                padding: 17px;
+            }
+        }
+
+    
+        @media (max-width: 600px) {
+            .dashboard-header { align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+            .dashboard-title, .page-header h1, h1 { font-size: clamp(21px, 6vw, 27px); line-height: 1.2; overflow-wrap: anywhere; }
+            .dashboard-subtitle, .page-header p, .page-description { font-size: 13px; line-height: 1.5; }
+            .records-container, .form-container, .filter-card, .table-card, .summary-card { padding: 16px; border-radius: 12px; }
+            .form-container { max-width: 100%; }
+            .actions { gap: 8px; }
+            .actions > *, .form-actions > *, .button-group > * { min-height: 42px; }
+            .table-wrapper, .table-responsive { border-radius: 10px; }
+            .dashboard-footer { flex-direction: column; gap: 5px; text-align: center; }
+            .container, .dashboard-content { max-width: 100%; }
+            .row { --bs-gutter-x: 1rem; }
+        }
+
+        @media (max-width: 380px) {
+            .records-container, .form-container, .filter-card, .table-card, .summary-card { padding: 13px; }
+            .actions > *, .form-actions > *, .button-group > * { width: 100%; }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- Shared Sidebar -->
+    <div th:replace="~{fragments/sidebar :: sidebar('history')}"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+
+            <div>
+                <h3 class="page-title">Inspection History</h3>
+
+                
+            </div>
+
+          
+        </div>
+
+
+       
+
+        <!-- Search and Filters -->
+        <div class="filter-card">
+
+
+            <form th:action="@{/inspections/history}" method="get">
+
+                <div class="row g-3">
+
+                    <!-- Search -->
+                    <div class="col-lg-4 col-md-6">
+
+                        <label class="form-label">
+                            Search
+                        </label>
+
+                        <input type="text"
+                               name="keyword"
+                               class="form-control"
+                               placeholder="Serial number, electrician or room"
+                               th:value="${keyword}">
+
+                    </div>
+
+
+                    <!-- Inspection Status -->
+                    <div class="col-lg-2 col-md-6">
+
+                        <label class="form-label">
+                            Inspection Status
+                        </label>
+
+                        <select name="status" class="form-select">
+
+                            <option value="">
+                                All Statuses
+                            </option>
+
+                            <option value="SAFE"
+                                    th:selected="${selectedStatus == 'SAFE'}">
+                                Safe
+                            </option>
+
+                            <option value="NEEDS_REPAIR"
+                                    th:selected="${selectedStatus == 'NEEDS_REPAIR'}">
+                                Needs Repair
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- From Date -->
+                    <div class="col-lg-2 col-md-6">
+
+                        <label class="form-label">
+                            From Date
+                        </label>
+
+                        <input type="date"
+                               name="fromDate"
+                               class="form-control"
+                               th:value="${fromDate}">
+
+                    </div>
+
+
+                    <!-- To Date -->
+                    <div class="col-lg-2 col-md-6">
+
+                        <label class="form-label">
+                            To Date
+                        </label>
+
+                        <input type="date"
+                               name="toDate"
+                               class="form-control"
+                               th:value="${toDate}">
+
+                    </div>
+
+
+                    <!-- Search Button -->
+                    <div class="col-lg-2 col-md-12 d-flex align-items-end gap-2">
+
+                        <button type="submit" class="btn btn-primary w-100">
+
+                            <i class="fa-solid fa-search me-1"></i>
+                            Search
+
+                        </button>
+
+                    </div>
+
+
+                    <!-- Clear Filters -->
+                    <div class="col-12">
+
+                        <a th:href="@{/inspections/history}"
+                           class="btn btn-outline-secondary btn-sm">
+
+                            <i class="fa-solid fa-rotate-left me-1"></i>
+                            Clear Filters
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <!-- Inspection Table -->
+        <div class="table-card">
+
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+
+                <h5 class="mb-0">
+                    Completed Inspection Records
+                </h5>
+
+                <span class="text-muted">
+
+                    Records found:
+
+                    <strong th:text="${#lists.size(inspections)}">
+                        0
+                    </strong>
+
+                </span>
+
+            </div>
+
+
+            <!-- Records Table -->
+            <div class="table-responsive"
+                 th:if="${not #lists.isEmpty(inspections)}">
+
+                <table class="table table-hover table-bordered mb-0">
+
+                    <thead>
+
+                        <tr>
+                            <th>S.No</th>
+                            <th>Fan Serial Number</th>
+                            <th>Room Number</th>
+                            <th>Electrician Name</th>
+                            <th>Inspection Date</th>
+                            <th>Status</th>
+                            
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        <tr th:each="inspection, iterStat : ${inspections}">
+
+                            <!-- Serial Number -->
+                            <td th:text="${iterStat.count}">
+                                1
+                            </td>
+
+
+                            <!-- Fan Serial Number -->
+                            <td class="fw-bold"
+                                th:text="${inspection.fan.sno}">
+                                FAN001
+                            </td>
+
+
+                            <!-- Room Number -->
+                            <td th:text="${inspection.fan.roomNo}">
+                                Room 101
+                            </td>
+
+
+                            <!-- Electrician Name -->
+                            <td>
+
+                                <span th:if="${inspection.electricianName != null
+                                              and !#strings.isEmpty(inspection.electricianName)}"
+                                      th:text="${inspection.electricianName}">
+                                </span>
+
+                                <span th:unless="${inspection.electricianName != null
+                                                 and !#strings.isEmpty(inspection.electricianName)}"
+                                      th:text="${inspection.fan.electricianName}">
+                                </span>
+
+                            </td>
+
+
+                            <!-- Inspection Date -->
+                            <td th:text="${#temporals.format(inspection.inspectionDate, 'dd MMM yyyy')}">
+                                10 Dec 2026
+                            </td>
+
+
+                            <!-- Inspection Status -->
+                            <td>
+
+                                <span th:if="${#strings.equalsIgnoreCase(inspection.inspectionStatus, 'SAFE')}"
+                                      class="status status-safe">
+
+                                    <i class="fa-solid fa-check-circle me-1"></i>
+                                    SAFE
+
+                                </span>
+
+                                <span th:unless="${#strings.equalsIgnoreCase(inspection.inspectionStatus, 'SAFE')}"
+                                      class="status status-repair">
+
+                                    <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                                    NEEDS REPAIR
+
+                                </span>
+
+                            </td>
+
+
+                          
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- Empty State -->	
+            <div class="empty-state"
+                 th:if="${#lists.isEmpty(inspections)}">
+
+                <i class="fa-solid fa-clipboard-list"></i>
+
+                <h5>No Inspection Records Found</h5>
+
+                <p class="mb-0">
+                    No completed inspections match your search.
+                    Try changing or clearing the filters.
+                </p>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

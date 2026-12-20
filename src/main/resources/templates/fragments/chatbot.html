@@ -1,0 +1,75 @@
+
+<div th:fragment="chatbot">
+
+
+	<!-- Professional Floating Chat Button -->
+	<button type="button" id="chatToggle"
+	        class="chat-toggle"
+	        aria-label="Open FanSafe Assistant">
+
+	    <svg viewBox="0 0 24 24"
+	         width="27" height="27"
+	         fill="none"
+	         stroke="currentColor"
+	         stroke-width="1.8"
+	         stroke-linecap="round"
+	         stroke-linejoin="round"
+	         aria-hidden="true">
+
+	        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8
+	                 8.5 8.5 0 0 1-7.6 4.7
+	                 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7
+	                 a8.38 8.38 0 0 1-.9-3.8
+	                 8.5 8.5 0 0 1 4.7-7.6
+	                 8.38 8.38 0 0 1 3.8-.9h.5
+	                 a8.48 8.48 0 0 1 8 8v.5z"/>
+	    </svg>
+	</button>
+
+
+    <!-- Chat Window -->
+    <section id="chatWindow" class="chat-window"
+             aria-label="FanSafe Assistant" aria-hidden="true">
+
+        <!-- Header -->
+        <div class="chat-header">
+            <div class="chat-header-info">
+                <div class="chat-avatar">🤖</div>
+                <div>
+                    <h3>FanSafe Assistant</h3>
+                    <p>Ceiling Fan Safety Management</p>
+                </div>
+            </div>
+
+            <button type="button" id="chatClose" class="chat-close"
+                    aria-label="Close chat">
+                &times;
+            </button>
+        </div>
+
+        <!-- Messages -->
+        <div id="chatMessages" class="chat-messages" aria-live="polite">
+            <div class="message assistant-message">
+                <div class="message-bubble">
+                    Hello! Welcome to FanSafe. I can help you with fan
+                    records, inspection history, upcoming inspections
+                    and overdue inspections. How can I help you?
+                </div>
+            </div>
+        </div>
+
+        <!-- Input -->
+        <form id="chatForm" class="chat-input-area">
+            <input type="text" id="chatInput"
+                   placeholder="Ask about FanSafe..."
+                   autocomplete="off" maxlength="500" required>
+
+            <button type="submit" id="chatSend">Send</button>
+        </form>
+
+        <div class="chat-footer">
+            FanSafe Project Assistant
+        </div>
+    </section>
+
+</div>
