@@ -25,36 +25,31 @@ create index if not exists fan_inspections_fan_date_idx
 create index if not exists fan_inspections_date_idx
   on public.fan_inspections (inspection_date desc);
 
--- Admin membership is written only by the project owner in the SQL Editor.
-create table if not exists public.fan_safe_admins (
-  user_id uuid primary key references auth.users(id) on delete cascade,
-  added_at timestamptz not null default now()
-);
-
-alter table public.fan_safe_admins enable row level security;
-drop policy if exists "Admins can read their own membership" on public.fan_safe_admins;
-create policy "Admins can read their own membership" on public.fan_safe_admins
-  for select to authenticated using (user_id = (select auth.uid()));
-
+-- This app is intentionally public for now. Remove the previous admin-gated
+-- policies before dropping their membership table. Auth user accounts are kept.
 alter table public.fans enable row level security;
 alter table public.fan_inspections enable row level security;
 
 drop policy if exists "Signed-in users can manage fans" on public.fans;
-create policy "Signed-in users can manage fans" on public.fans
-  for all to authenticated
-  using (exists (select 1 from public.fan_safe_admins where user_id = (select auth.uid())))
-  with check (exists (select 1 from public.fan_safe_admins where user_id = (select auth.uid())));
-
 drop policy if exists "Signed-in users can manage inspections" on public.fan_inspections;
-create policy "Signed-in users can manage inspections" on public.fan_inspections
-  for all to authenticated
-  using (exists (select 1 from public.fan_safe_admins where user_id = (select auth.uid())))
-  with check (exists (select 1 from public.fan_safe_admins where user_id = (select auth.uid())));
 
-grant select on public.fan_safe_admins to authenticated;
-grant select, insert, update, delete on public.fans to authenticated;
-grant select, insert, update, delete on public.fan_inspections to authenticated;
-grant usage, select on sequence public.fan_inspections_id_seq to authenticated;
+drop table if exists public.fan_safe_admins;
+
+drop policy if exists "Public access to fans" on public.fans;
+create policy "Public access to fans" on public.fans
+  for all to anon, authenticated
+  using (true)
+  with check (true);
+
+drop policy if exists "Public access to inspections" on public.fan_inspections;
+create policy "Public access to inspections" on public.fan_inspections
+  for all to anon, authenticated
+  using (true)
+  with check (true);
+
+grant select, insert, update, delete on public.fans to anon, authenticated;
+grant select, insert, update, delete on public.fan_inspections to anon, authenticated;
+grant usage, select on sequence public.fan_inspections_id_seq to anon, authenticated;
 
 -- Keep an inspection insert and the fan's latest status in one transaction.
 create or replace function public.record_fan_inspection(
@@ -93,4 +88,4 @@ begin
 end;
 $$;
 
-grant execute on function public.record_fan_inspection(text, text, text, text) to authenticated;
+grant execute on function public.record_fan_inspection(text, text, text, text) to anon, authenticated;
