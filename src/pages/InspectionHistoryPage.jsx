@@ -1,0 +1,85 @@
+﻿import { useEffect, useMemo, useState } from "react";
+import { requireSupabase } from "../lib/supabase.js";
+import { formatDate } from "../lib/data.js";
+import { Empty, ErrorNotice, PageHeading, Status } from "../ui.jsx";
+
+function fail(error) {
+  if (error) throw new Error(error.message || "Request failed.");
+}
+
+export function HistoryPage() {
+  const [fans, setFans] = useState([]);
+  const [inspections, setInspections] = useState([]);
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const sb = requireSupabase();
+        const [fanResult, inspectionResult] = await Promise.all([
+          sb.from("fans").select("*"),
+          sb.from("fan_inspections").select("*").order("inspection_date", { ascending: false }).order("id", { ascending: false }),
+        ]);
+        fail(fanResult.error);
+        fail(inspectionResult.error);
+        if (active) {
+          setFans(fanResult.data ?? []);
+          setInspections(inspectionResult.data ?? []);
+        }
+      } catch (cause) {
+        if (active) setError(cause.message);
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => { active = false; };
+  }, []);
+
+  const fanMap = useMemo(() => new Map(fans.map((fan) => [fan.sno, fan])), [fans]);
+  const rows = inspections.filter((item) => {
+    const fan = fanMap.get(item.fan_sno);
+    const name = item.electrician_name ?? fan?.electrician_name ?? "";
+    const searchable = `${item.fan_sno} ${name} ${fan?.room_no ?? ""}`.toLowerCase();
+    return (!query || searchable.includes(query.toLowerCase())) && (!status || item.inspection_status === status);
+  });
+
+  return (
+    <main className="page">
+      <PageHeading eyebrow="Completed checks" title="Inspection history" text="Review completed safety checks and their outcomes." />
+      <ErrorNotice message={error} />
+      <section className="card">
+        <div className="card-head">
+          <h2 className="card-title">{loading ? "Loading…" : `${rows.length} inspection${rows.length === 1 ? "" : "s"}`}</h2>
+          <button className="btn btn-light" onClick={() => { setQuery(""); setStatus(""); }}>Clear filters</button>
+        </div>
+        <div className="toolbar filter-row history-filters">
+          <input className="input" aria-label="Search serial, room, or electrician" placeholder="Serial, room, or electrician" value={query} onChange={(event) => setQuery(event.target.value)} />
+          <select className="select" aria-label="Filter inspection result" value={status} onChange={(event) => setStatus(event.target.value)}>
+            <option value="">All results</option>
+            <option value="SAFE">Safe</option>
+            <option value="NEEDS_REPAIR">Needs repair</option>
+          </select>
+        </div>
+        {loading ? <div className="empty">Loading inspection history…</div> : rows.length ? (
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Serial</th><th>Room</th><th>Electrician</th><th>Result</th><th>Remarks</th></tr></thead>
+              <tbody>{rows.map((item) => <tr key={item.id}>
+                <td>{formatDate(item.inspection_date)}</td>
+                <td className="serial">{item.fan_sno}</td>
+                <td>{fanMap.get(item.fan_sno)?.room_no ?? "—"}</td>
+                <td>{item.electrician_name ?? fanMap.get(item.fan_sno)?.electrician_name ?? "—"}</td>
+                <td><Status value={item.inspection_status} /></td>
+                <td>{item.remarks || "—"}</td>
+              </tr>)}</tbody>
+            </table>
+          </div>
+        ) : <Empty title="No inspections found" text="Completed inspections will appear here." />}
+      </section>
+    </main>
+  );
+}

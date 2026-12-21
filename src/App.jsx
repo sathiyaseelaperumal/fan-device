@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { requireSupabase, supabase, supabaseConfigured } from "./lib/supabase.js";
-import { Assistant } from "./components/Assistant.jsx";
-import { Dashboard, DuePage, FanFormPage, FansPage, HistoryPage, LoginPage } from "./pages.jsx";
-import { AppFrame, Loading } from "./ui.jsx";
+import { Dashboard, DuePage, FanFormPage, FansPage, HistoryPage, LoginPage } from "./pages/index.js";
+import { AppLayout } from "./components/AppLayout.jsx";
+import { Loading } from "./ui.jsx";
 
 export default function App() {
   const [session, setSession] = useState(null);
@@ -26,7 +26,7 @@ export default function App() {
 
   return <Routes>
     <Route path="/login" element={session ? <Navigate to="/dashboard" replace /> : <LoginPage />} />
-    <Route element={session ? <AppFrame /> : <Navigate to="/login" replace />}>
+    <Route element={session ? <AppLayout /> : <Navigate to="/login" replace />}>
       <Route index element={<Navigate to="/dashboard" replace />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/fans" element={<FansPage />} />
