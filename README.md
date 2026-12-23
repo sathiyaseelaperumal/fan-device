@@ -1,26 +1,19 @@
-# FanSafe React + Supabase
+# Ceiling Fan Safety Device
 
-FanSafe is a responsive React single-page app built with Vite. It deploys to Vercel and reads/writes data through Supabase. Supabase Auth and row-level security protect fan and inspection records.
+A responsive app for registering ceiling fan devices, tracking annual inspections, and reviewing inspection history. The app is currently open without a login screen.
 
 ## Supabase setup
 
-1. Create a Supabase project.
-2. Open **SQL Editor**, paste and run [`supabase/schema.sql`](supabase/schema.sql).
-3. In **Authentication → Settings**, disable public sign-ups.
-4. In **Authentication → Users**, add an admin user.
-5. Authorize the user in SQL Editor by email (replace the example email):
+Run [`supabase/schema.sql`](supabase/schema.sql) in the Supabase SQL Editor. It works for a fresh database and renames the previous `fans` and `fan_inspections` tables in place when they exist, preserving rows and removing the inspection `remarks` column.
 
-   ```sql
-   insert into public.fan_safe_admins (user_id)
-   select id from auth.users where email = 'admin@example.com'
-   on conflict (user_id) do nothing;
-   ```
+The database tables are:
 
-6. Copy the Supabase project URL and publishable key from project settings.
+- `devices`: device serial number (`sno`), electrician, installation date, room, and current status.
+- `device_inspection`: device serial (`device_sno`), inspection date, result, and electrician.
 
 ## Local development
 
-Copy `.env.example` to `.env`, fill in the Supabase URL and publishable key, then run:
+Copy `.env.example` to `.env`, add the Supabase project URL and publishable key, then run:
 
 ```bash
 npm install
@@ -29,22 +22,13 @@ npm run dev
 
 ## Vercel deployment
 
-1. Push the project to GitHub.
-2. Import the repository in Vercel and select **Vite** with the repository root as the project root.
-3. Set the build command to `npm run build` and output directory to `dist`.
-4. Add these environment variables to Vercel:
+Import the GitHub repository in Vercel using the Vite preset, `npm run build` as the build command, and `dist` as the output directory. Add these environment variables in Vercel:
 
-   ```text
-   VITE_SUPABASE_URL=https://your-project.supabase.co
-   VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
-   ```
+```text
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+```
 
-5. Deploy and sign in using the admin user created in Supabase.
+Then deploy the project.
 
-## Database model
-
-- `fans` stores fan serials, installation details, and current inspection status.
-- `fan_inspections` stores inspection results and optional remarks.
-- `fan_safe_admins` is the allowlist for users who can access those records.
-
-Inspection due dates are calculated one year after installation or the most recent inspection. The schema creates empty tables; it does not migrate existing MySQL/TiDB records.
+Inspection due dates are calculated one year after installation or the most recent inspection.

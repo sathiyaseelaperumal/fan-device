@@ -21,8 +21,8 @@ export function HistoryPage() {
       try {
         const sb = requireSupabase();
         const [fanResult, inspectionResult] = await Promise.all([
-          sb.from("fans").select("*"),
-          sb.from("fan_inspections").select("*").order("inspection_date", { ascending: false }).order("id", { ascending: false }),
+          sb.from("devices").select("*"),
+          sb.from("device_inspection").select("*").order("inspection_date", { ascending: false }).order("id", { ascending: false }),
         ]);
         fail(fanResult.error);
         fail(inspectionResult.error);
@@ -41,40 +41,40 @@ export function HistoryPage() {
 
   const fanMap = useMemo(() => new Map(fans.map((fan) => [fan.sno, fan])), [fans]);
   const rows = inspections.filter((item) => {
-    const fan = fanMap.get(item.fan_sno);
+    const fan = fanMap.get(item.device_sno);
     const name = item.electrician_name ?? fan?.electrician_name ?? "";
-    const searchable = `${item.fan_sno} ${name} ${fan?.room_no ?? ""}`.toLowerCase();
+    const searchable = `${item.device_sno} ${fan?.hostel_name ?? ""} ${name} ${fan?.room_no ?? ""}`.toLowerCase();
     return (!query || searchable.includes(query.toLowerCase())) && (!status || item.inspection_status === status);
   });
 
   return (
     <main className="page">
-      <PageHeading eyebrow="Completed checks" title="Inspection history" text="Review completed safety checks and their outcomes." />
+      <PageHeading title="Inspection history" text="Preventive Checks and Results" />
       <ErrorNotice message={error} />
       <section className="card">
         <div className="card-head">
-          <h2 className="card-title">{loading ? "Loading…" : `${rows.length} inspection${rows.length === 1 ? "" : "s"}`}</h2>
+          <h2 className="card-title">{loading ? "Loading" : `${rows.length} inspection${rows.length === 1 ? "" : "s"}`}</h2>
           <button className="btn btn-light" onClick={() => { setQuery(""); setStatus(""); }}>Clear filters</button>
         </div>
         <div className="toolbar filter-row history-filters">
-          <input className="input" aria-label="Search serial, room, or electrician" placeholder="Serial, room, or electrician" value={query} onChange={(event) => setQuery(event.target.value)} />
+          <input className="input" aria-label="Search serial, hostel, room, or electrician" placeholder="Serial, hostel, room, or electrician" value={query} onChange={(event) => setQuery(event.target.value)} />
           <select className="select" aria-label="Filter inspection result" value={status} onChange={(event) => setStatus(event.target.value)}>
             <option value="">All results</option>
-            <option value="SAFE">Safe</option>
-            <option value="NEEDS_REPAIR">Needs repair</option>
+            <option value="SAFE">OK</option>
+            <option value="NEEDS_REPAIR">Needs replacement</option>
           </select>
         </div>
-        {loading ? <div className="empty">Loading inspection history…</div> : rows.length ? (
+        {loading ? <div className="empty">Loading inspection history</div> : rows.length ? (
           <div className="table-wrap">
-            <table>
-              <thead><tr><th>Date</th><th>Serial</th><th>Room</th><th>Electrician</th><th>Result</th><th>Remarks</th></tr></thead>
+            <table className="history-table">
+              <thead><tr><th>Date</th><th>Serial no</th><th>Hostel</th><th>Room</th><th>Electrician</th><th>Result</th></tr></thead>
               <tbody>{rows.map((item) => <tr key={item.id}>
                 <td>{formatDate(item.inspection_date)}</td>
-                <td className="serial">{item.fan_sno}</td>
-                <td>{fanMap.get(item.fan_sno)?.room_no ?? "—"}</td>
-                <td>{item.electrician_name ?? fanMap.get(item.fan_sno)?.electrician_name ?? "—"}</td>
+                <td className="serial">{item.device_sno}</td>
+                <td>{fanMap.get(item.device_sno)?.hostel_name ?? "�"}</td>
+                <td>{fanMap.get(item.device_sno)?.room_no ?? "�"}</td>
+                <td>{item.electrician_name ?? fanMap.get(item.device_sno)?.electrician_name ?? "�"}</td>
                 <td><Status value={item.inspection_status} /></td>
-                <td>{item.remarks || "—"}</td>
               </tr>)}</tbody>
             </table>
           </div>
