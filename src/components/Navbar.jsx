@@ -34,14 +34,11 @@ export function Navbar({ role, name }) {
       </div>
 
       <div className="auth-user">
-        <span className="auth-user-name">
-          {name || roleNames[role]}
-        </span>
-
-        <span className="auth-role-chip">
-          {roleNames[role]}
-        </span>
-
+       
+{role !== "main_admin" && (
+  <span className="auth-user-name">{name || roleNames[role]}</span>
+)}
+<span className="auth-role-chip">{roleNames[role]}</span>
         <button
           className="btn btn-light signout-btn"
           type="button"
