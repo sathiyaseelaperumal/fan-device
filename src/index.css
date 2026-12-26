@@ -268,7 +268,15 @@ html,body,#root{min-height:100%;min-width:320px}
 .auth-panel::before {
   display: none;
 }
-.auth-brand img{width:76px;height:76px;border:1px solid rgba(255,255,255,.32);background:linear-gradient(145deg,#3f6593,#293f60);box-shadow:0 7px 18px rgba(41,63,96,.2)}
+.auth-brand img {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
 .auth-intro .eyebrow{color:#236da8}
 .role-choice{border-color:#e0e7ef}
 .role-choice:hover{border-color:#9dbbd5;background:linear-gradient(100deg,#f7fbff,#fff)}
@@ -599,4 +607,12 @@ html,body,#root{min-height:100%;min-width:320px}
     line-height: 1;
     text-align: center;
   }
+}
+
+/* Reduce sidebar logo size */
+.sidebar .brand img {
+  width: 140px;
+  height: 140px;
+  max-width: 140px;
+  object-fit: contain;
 }

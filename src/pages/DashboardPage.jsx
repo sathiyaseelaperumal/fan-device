@@ -59,8 +59,8 @@ export function Dashboard() {
         <section className="stats">
           <Metric title="Safety Device Installed Fans" value={devices.length} icon="◫"  />
           <Metric title="Preventive Check Completed Fans" value={count("SAFE")} icon="✓"  />
-          <Metric title="Due for Preventive Checks" value={count("DUE")} icon="⚠" />
-          <Metric title="Upcoming Preventive Checks" value={count("UPCOMING")} icon="◷"  />
+          <Metric title="Due for Preventive Check" value={count("DUE")} icon="⚠" />
+          <Metric title="Upcoming Preventive Check" value={count("UPCOMING")} icon="◷"  />
           <Metric title="Devices Requiring Replacement" value={count("NEEDS_REPAIR")} icon="!"  />
         </section>
 
@@ -76,7 +76,7 @@ export function Dashboard() {
           </div>
 
           <div className="card">
-            <div className="card-head"><h2 className="card-title">Next inspections</h2><Link className="text-link" to="/upcoming">View upcoming →</Link></div>
+            <div className="card-head"><h2 className="card-title">Upcoming Preventive Check</h2><Link className="text-link" to="/upcoming">View →</Link></div>
             <div className="card-body">{upcoming.length ? <div className="due-list">{upcoming.map(({ device, date }) => (
               <div className="due-item" key={device.sno}>
                 <div className="due-main"><strong>{device.sno} · {device.hostel_name} · Room {device.room_no}</strong><span>{device.electrician_name}</span></div>

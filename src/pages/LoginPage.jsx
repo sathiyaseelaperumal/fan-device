@@ -77,7 +77,7 @@ export function LoginPage() {
 
   return <main className="auth-page">
     <section className="auth-panel">
-      <div className="auth-brand"><img src="/images/w_newtomech.png" alt="Newtomech" /><span>Ceiling Fan Safety Device</span></div>
+      <div className="auth-brand"><img src="/images/iitm_logo.png" alt="IIT Madras" /><span>Ceiling Fan Safety Device</span></div>
       <div className="auth-intro"><h1>{role ? `${register ? "Create" : "Sign in to"} ${roles.find((item) => item.id === role)?.title} account` : "Choose your access"}</h1><p>{role ? "Use your registered email and password to continue." : "Choose the account type that matches your work."}</p></div>
       {!role ? <div className="role-choices">{roles.map((item) => <button type="button" className="role-choice" key={item.id} onClick={() => choose(item.id)}><span className="role-icon" aria-hidden="true">{item.icon}</span><span className="role-copy"><strong>{item.title}</strong><small>{item.detail}</small></span><span className="role-arrow" aria-hidden="true">→</span></button>)}</div> : <form className="login-form auth-form" onSubmit={submit}>
         <ErrorNotice message={error} />

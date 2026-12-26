@@ -23,7 +23,7 @@ export function Sidebar({ role }) {
         to="/dashboard"
         aria-label="Device safety dashboard"
       >
-        <img src="/images/w_newtomech.png" alt="Newtomech" />
+        <img src="/images/iitm_logo.png" alt="IIT Madras" />
       </NavLink>
 
       <nav className="nav-list" aria-label="Main navigation">

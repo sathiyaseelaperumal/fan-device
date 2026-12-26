@@ -13,7 +13,7 @@ export default defineConfig({
 
       manifest: {
         name: "Ceiling Fan Safety Device",
-        short_name: "Fan Safety",
+        short_name: "Safety Device",
         description:
           "Manage ceiling fan records and annual safety inspections.",
         theme_color: "#102b46",
